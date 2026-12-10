@@ -121,6 +121,19 @@ let initTargets () =
     Target.create "Restore" <| fun _ -> TaskRunner.runWithRetries restoreSolution 5
 
     // --------------------------------------------------------------------------------------
+    // Formatting tasks
+
+    Target.create "CheckFormat"
+    <| fun _ ->
+        let result =
+            DotNet.exec (fun o -> { o with WorkingDirectory = rootDir }) "fantomas" "--check ."
+
+        match result.ExitCode with
+        | 0 -> Trace.log "All F# files are formatted correctly."
+        | 99 -> failwith "Some F# files are not formatted correctly. Run 'dotnet fantomas .' to fix them."
+        | code -> failwithf "Fantomas failed with exit code %d while checking formatting." code
+
+    // --------------------------------------------------------------------------------------
     // Build tasks
 
     Target.create "Build"
@@ -240,6 +253,8 @@ let initTargets () =
     "Clean" ==> "Restore" ==> "Build" |> ignore
 
     "Build" ==> "RunTests" |> ignore
+
+    "CheckFormat" ==> "Build" |> ignore
 
     "All" <== [ "RunTests" ]
 
