@@ -126,7 +126,7 @@ let initTargets () =
     Target.create "CheckFormat"
     <| fun _ ->
         let result =
-            DotNet.exec (fun o -> { o with WorkingDirectory = rootDir }) "fantomas" "--check ."
+            DotNet.exec (fun o -> { o with WorkingDirectory = rootDir }) "fantomas" "check ."
 
         match result.ExitCode with
         | 0 -> Trace.log "All F# files are formatted correctly."
