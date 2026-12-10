@@ -15,7 +15,7 @@ NUGET
     FsCheck.Xunit (2.16.6)
       FsCheck (2.16.6)
       xunit.extensibility.execution (>= 2.2 < 3.0)
-    FSharp.Core (11.0.102)
+    FSharp.Core (11.0.102) - redirects: force
     FSharp.Data (6.7)
       FSharp.Core (>= 6.0.1) - restriction: >= netstandard2.0
       FSharp.Data.Csv.Core (>= 6.7) - restriction: >= netstandard2.0
