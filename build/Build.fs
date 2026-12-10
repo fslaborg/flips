@@ -114,7 +114,9 @@ let initTargets () =
             { c with
                 MSBuildParams =
                     { c.MSBuildParams with
-                        DisableInternalBinLog = true } })
+                        DisableInternalBinLog = true
+                    }
+            })
 
     Target.create "Restore" <| fun _ -> TaskRunner.runWithRetries restoreSolution 5
 
@@ -132,11 +134,15 @@ let initTargets () =
                         Targets = [ "Build" ]
                         DisableInternalBinLog = true
                         Properties =
-                            [ "Optimize", "True"
-                              "DebugSymbols", "True"
-                              "Configuration", configuration ()
-                              "Version", release.AssemblyVersion
-                              "DependsOnNETStandard", "true" ] } }
+                            [
+                                "Optimize", "True"
+                                "DebugSymbols", "True"
+                                "Configuration", configuration ()
+                                "Version", release.AssemblyVersion
+                                "DependsOnNETStandard", "true"
+                            ]
+                    }
+            }
 
         restoreSolution ()
 
@@ -154,7 +160,9 @@ let initTargets () =
                 { c with
                     MSBuildParams =
                         { c.MSBuildParams with
-                            DisableInternalBinLog = true } })
+                            DisableInternalBinLog = true
+                        }
+                })
             (rootDir @@ "Flips.Tests/Flips.Tests.fsproj")
 
     // --------------------------------------------------------------------------------------
@@ -170,7 +178,8 @@ let initTargets () =
                 ProjectUrl = repo
                 MinimumFromLockFile = true
                 IncludeReferencedProjects = true
-                ToolType = ToolType.CreateCLIToolReference() })
+                ToolType = ToolType.CreateCLIToolReference()
+            })
 
     Target.create "NuGetPublish"
     <| fun _ ->
@@ -181,7 +190,8 @@ let initTargets () =
                     | Some key -> key
                     | None -> failwith "The NuGet API key must be set in a NUGET_KEY environment variable"
                 WorkingDir = bin
-                ToolType = ToolType.CreateCLIToolReference() })
+                ToolType = ToolType.CreateCLIToolReference()
+            })
 
     // --------------------------------------------------------------------------------------
     // Release Scripts

@@ -1,4 +1,5 @@
 ﻿module Flips.Examples.CsvExport
+
 open System.IO
 open System.Globalization
 
@@ -16,17 +17,18 @@ let exportVariablesToFile problemName (results: Map<Decision, float>) (csvConfig
 
     // begin csv writing
     use csvWriter = new StreamWriter(outputFile)
+
     use csvWriter =
-        
-        let headers = ["Decision Name";"Result"]
+
+        let headers = [ "Decision Name"; "Result" ]
         let csvWriter = new CsvWriter(csvWriter, csvConfig)
         headers |> List.iter csvWriter.WriteField
         csvWriter.NextRecord()
         csvWriter
-    
+
     for (decision, value) in results |> Map.toSeq do
         let (DecisionName name) = decision.Name
-        
+
         csvWriter.WriteField(name)
         csvWriter.WriteField(string value)
         csvWriter.NextRecord()

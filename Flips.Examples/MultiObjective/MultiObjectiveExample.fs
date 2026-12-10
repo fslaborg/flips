@@ -12,25 +12,25 @@ let solve settings =
     // Declare the parameters for our model
     let maxAssignments = 5.0
     let maxMachineAssignments = 2.0
-    let jobs = [1..9] |> List.map Job
-    let machines = [1..5] |> List.map Machine
+    let jobs = [ 1..9 ] |> List.map Job
+    let machines = [ 1..5 ] |> List.map Machine
+
     let jobRevenue =
-        jobs
-        |> List.map (fun j -> j, float (rng.Next(5, 10)))
-        |> SMap.ofList
+        jobs |> List.map (fun j -> j, float (rng.Next(5, 10))) |> SMap.ofList
 
     let jobMachineWaste =
-        [for j in jobs do
-            for m in machines ->
-                (j, m), float (rng.Next(1, 5))
-        ] |> SMap2.ofList
+        [
+            for j in jobs do
+                for m in machines -> (j, m), float (rng.Next(1, 5))
+        ]
+        |> SMap2.ofList
 
     let assignments =
         DecisionBuilder "Assignment" {
             for j in jobs do
-                for m in machines ->
-                    Boolean
-        } |> SMap2.ofSeq
+                for m in machines -> Boolean
+        }
+        |> SMap2.ofSeq
 
     // Sum the total revenue for the jobs selected
     let revenueExpr = sum (jobRevenue .* assignments)
@@ -50,16 +50,12 @@ let solve settings =
 
     // Create constraints for a job only being assigned once
     let oneAssignmentConstraints =
-        ConstraintBuilder "OneAssignment" {
-            for j in jobs ->
-                sum assignments.[j, All] <== 1.0
-        }
+        ConstraintBuilder "OneAssignment" { for j in jobs -> sum assignments.[j, All] <== 1.0 }
 
     // Create constraints so that no machine can have more than max number of jobs
     let machineAssignmentConstraints =
         ConstraintBuilder "MaxMachineAssignement" {
-            for m in machines ->
-                sum assignments.[All, m] <== maxMachineAssignments
+            for m in machines -> sum assignments.[All, m] <== maxMachineAssignments
         }
 
     let model =
@@ -80,14 +76,13 @@ let solve settings =
     // values for the Decision Variables
     match result with
     | Optimal solution ->
-        
+
         printfn "Revenue: %f" (Objective.evaluate solution revenueObjective)
-        
+
         printfn "Waste: %f" (Objective.evaluate solution wasteObjective)
 
         CsvExport.exportVariablesToFile "multiobjective" solution.DecisionResults CsvExport.csvConfig
 
         for (decision, value) in solution.DecisionResults |> Map.toSeq do
             printfn "Decision: %A\tValue: %f" decision.Name value
-    | errorCase -> 
-        printfn "Unable to solve. Error: %A" errorCase
+    | errorCase -> printfn "Unable to solve. Error: %A" errorCase

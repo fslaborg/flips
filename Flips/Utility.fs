@@ -8,16 +8,13 @@ open System.Collections.Generic
 module Map =
 
     let ofDictionary (d: Dictionary<_, _>) =
-        d
-        |> Seq.map (fun kvp -> kvp.Key, kvp.Value)
-        |> Map.ofSeq
+        d |> Seq.map (fun kvp -> kvp.Key, kvp.Value) |> Map.ofSeq
 
 
 [<RequireQualifiedAccess>]
 module ByRefPair =
 
-    let toOption (b, a) =
-        if b then Some a else None
+    let toOption (b, a) = if b then Some a else None
 
 
 [<RequireQualifiedAccess>]

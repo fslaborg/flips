@@ -20,18 +20,24 @@ let solve settings =
     let numberOfHotdogs = Decision.createContinuous "NumberOfHotDogs" 0.0 infinity
 
     // Create the Linear Expression for the objective
-    let objectiveExpression = hamburgerProfit * numberOfHamburgers + hotdogProfit * numberOfHotdogs
+    let objectiveExpression =
+        hamburgerProfit * numberOfHamburgers + hotdogProfit * numberOfHotdogs
 
     // Create an Objective with the name "MaximizeRevenue" the goal of Maximizing
     // the Objective Expression
     let objective = Objective.create "MaximizeRevenue" Maximize objectiveExpression
-    
+
     // Create a Constraint for the max number of Hamburger considering the number of buns
-    let maxHamburger = Constraint.create "MaxHamburger" (numberOfHamburgers <== hamburgerBuns)
+    let maxHamburger =
+        Constraint.create "MaxHamburger" (numberOfHamburgers <== hamburgerBuns)
     // Create a Constraint for the max number of Hot Dogs considering the number of buns
     let maxHotDog = Constraint.create "MaxHotDog" (numberOfHotdogs <== hotdogBuns)
     // Create a Constraint for the Max combined weight of Hamburgers and Hotdogs
-    let maxWeight = Constraint.create "MaxWeight" (numberOfHotdogs * hotdogWeight + numberOfHamburgers * hamburgerWeight <== maxTruckWeight)
+    let maxWeight =
+        Constraint.create
+            "MaxWeight"
+            (numberOfHotdogs * hotdogWeight + numberOfHamburgers * hamburgerWeight
+             <== maxTruckWeight)
 
     // Create a Model type and pipe it through the addition of the constraitns
     let model =
@@ -52,11 +58,10 @@ let solve settings =
     match result with
     | Optimal solution ->
         printfn "Objective Value: %f" (Objective.evaluate solution objective)
-        
+
         CsvExport.exportVariablesToFile "foodtruck" solution.DecisionResults CsvExport.csvConfig
 
         for (decision, value) in solution.DecisionResults |> Map.toSeq do
             let (DecisionName name) = decision.Name
             printfn "Decision: %s\tValue: %f" name value
-    | errorCase -> 
-        printfn "Unable to solve. Error: %A" errorCase
+    | errorCase -> printfn "Unable to solve. Error: %A" errorCase
