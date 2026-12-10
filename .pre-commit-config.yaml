@@ -1,0 +1,12 @@
+# See https://pre-commit.com for more information.
+# Install the git hook once per clone with: pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: fantomas
+        name: Check F# formatting (Fantomas)
+        # Uses the Fantomas version pinned in .config/dotnet-tools.json.
+        # Run 'dotnet tool restore' first; fix failures with 'dotnet fantomas .'.
+        entry: dotnet fantomas --check
+        language: system
+        files: \.(fs|fsi|fsx)$
