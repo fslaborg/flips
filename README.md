@@ -43,6 +43,21 @@ support in using their product. Flips currently only supports the latest version
 [Gurobi]: https://www.gurobi.com/
 [IBM CPLEX]: https://www.ibm.com/products/ilog-cplex-optimization-studio/details
 
-### License
+## Development
+
+F# code is formatted with [Fantomas], pinned as a local .NET tool. A [pre-commit] hook checks the formatting of staged
+F# files. The dev container installs it automatically; elsewhere, install `pre-commit` and run:
+
+```bash
+dotnet tool restore
+pre-commit install
+```
+
+To fix formatting, run `dotnet fantomas .`. The build also checks formatting before compiling.
+
+[Fantomas]: https://fsprojects.github.io/fantomas/
+[pre-commit]: https://pre-commit.com/
+
+## License
 
 All of flips projects are available as open source under the terms of the [MIT license](https://github.com/fslaborg/flips/blob/main/LICENSE)
