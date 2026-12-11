@@ -1,7 +1,9 @@
 {
     "name": "Flips development",
     "dockerFile": "Dockerfile",
-    "postCreateCommand": "dotnet tool restore && pre-commit install && cd docs && npm install --save-dev",
+    "onCreateCommand": "./build.sh -t Restore",
+    "postCreateCommand": "pre-commit install && cd docs && npm install --save-dev",
+    "waitFor": "onCreateCommand",
     "customizations": {
         "vscode": {
             "extensions": [
