@@ -5,10 +5,17 @@ open Flips.Types
 open Flips.SliceMap
 open Flips.UnitsOfMeasure
 
-type [<Measure>] USD
-type [<Measure>] ft
-type [<Measure>] Ton
-type [<Measure>] Build
+[<Measure>]
+type USD
+
+[<Measure>]
+type ft
+
+[<Measure>]
+type Ton
+
+[<Measure>]
+type Build
 
 type Location = Location of string
 
@@ -17,7 +24,7 @@ let solve settings =
     let minRoastingCapacity = 30.0<Ton>
     let minWarehouseCapacity = 30_000.0<ft^3>
 
-    let locations = 
+    let locations =
         [
             "Sellwood"
             "Hawthorne"
@@ -27,67 +34,68 @@ let solve settings =
             "Alberta"
             "Nob Hill"
             "Belmont"
-        ] |> List.map Location
+        ]
+        |> List.map Location
 
-    let roasterCost = 
+    let roasterCost =
         [
-            Location "Sellwood"      , 150_000.0<USD/Build>
-            Location "Hawthorne"     , 100_000.0<USD/Build> 
-            Location "The Pearl"     , 250_000.0<USD/Build>
-            Location "Eastmoreland"  , 120_000.0<USD/Build>
-            Location "St Johns"      , 130_000.0<USD/Build>
-            Location "Alberta"       , 110_000.0<USD/Build>
-            Location "Nob Hill"      , 135_000.0<USD/Build>
-            Location "Belmont"       , 180_000.0<USD/Build>
-        ] |> SMap.ofList
+            Location "Sellwood", 150_000.0<USD / Build>
+            Location "Hawthorne", 100_000.0<USD / Build>
+            Location "The Pearl", 250_000.0<USD / Build>
+            Location "Eastmoreland", 120_000.0<USD / Build>
+            Location "St Johns", 130_000.0<USD / Build>
+            Location "Alberta", 110_000.0<USD / Build>
+            Location "Nob Hill", 135_000.0<USD / Build>
+            Location "Belmont", 180_000.0<USD / Build>
+        ]
+        |> SMap.ofList
 
-    let roasterCapacity = 
+    let roasterCapacity =
         [
-            Location "Sellwood"      , 12.0<Ton/Build>
-            Location "Hawthorne"     , 18.0<Ton/Build> 
-            Location "The Pearl"     , 22.0<Ton/Build>
-            Location "Eastmoreland"  , 13.0<Ton/Build>
-            Location "St Johns"      , 14.0<Ton/Build>
-            Location "Alberta"       , 10.0<Ton/Build>
-            Location "Nob Hill"      , 17.0<Ton/Build>
-            Location "Belmont"       , 12.0<Ton/Build>
-        ] |> SMap.ofList
+            Location "Sellwood", 12.0<Ton / Build>
+            Location "Hawthorne", 18.0<Ton / Build>
+            Location "The Pearl", 22.0<Ton / Build>
+            Location "Eastmoreland", 13.0<Ton / Build>
+            Location "St Johns", 14.0<Ton / Build>
+            Location "Alberta", 10.0<Ton / Build>
+            Location "Nob Hill", 17.0<Ton / Build>
+            Location "Belmont", 12.0<Ton / Build>
+        ]
+        |> SMap.ofList
 
-    let warehouseCost = 
+    let warehouseCost =
         [
-            Location "Sellwood"      ,  80_000.0<USD/Build>
-            Location "Hawthorne"     ,  90_000.0<USD/Build> 
-            Location "The Pearl"     , 120_000.0<USD/Build>
-            Location "Eastmoreland"  ,  90_000.0<USD/Build>
-            Location "St Johns"      ,  85_000.0<USD/Build>
-            Location "Alberta"       ,  70_000.0<USD/Build>
-            Location "Nob Hill"      ,  85_000.0<USD/Build>
-            Location "Belmont"       ,  90_000.0<USD/Build>
-        ] |> SMap.ofList
+            Location "Sellwood", 80_000.0<USD / Build>
+            Location "Hawthorne", 90_000.0<USD / Build>
+            Location "The Pearl", 120_000.0<USD / Build>
+            Location "Eastmoreland", 90_000.0<USD / Build>
+            Location "St Johns", 85_000.0<USD / Build>
+            Location "Alberta", 70_000.0<USD / Build>
+            Location "Nob Hill", 85_000.0<USD / Build>
+            Location "Belmont", 90_000.0<USD / Build>
+        ]
+        |> SMap.ofList
 
-    let warehouseCapacity = 
+    let warehouseCapacity =
         [
-            Location "Sellwood"      ,  8_000.0<ft^3/Build>
-            Location "Hawthorne"     ,  6_000.0<ft^3/Build> 
-            Location "The Pearl"     , 12_000.0<ft^3/Build>
-            Location "Eastmoreland"  ,  6_000.0<ft^3/Build>
-            Location "St Johns"      ,  7_000.0<ft^3/Build>
-            Location "Alberta"       ,  9_000.0<ft^3/Build>
-            Location "Nob Hill"      ,  6_000.0<ft^3/Build>
-            Location "Belmont"       ,  9_200.0<ft^3/Build>
-        ] |> SMap.ofList
+            Location "Sellwood", 8_000.0<ft^3 / Build>
+            Location "Hawthorne", 6_000.0<ft^3 / Build>
+            Location "The Pearl", 12_000.0<ft^3 / Build>
+            Location "Eastmoreland", 6_000.0<ft^3 / Build>
+            Location "St Johns", 7_000.0<ft^3 / Build>
+            Location "Alberta", 9_000.0<ft^3 / Build>
+            Location "Nob Hill", 6_000.0<ft^3 / Build>
+            Location "Belmont", 9_200.0<ft^3 / Build>
+        ]
+        |> SMap.ofList
 
     let buildRoaster =
-        DecisionBuilder<Build> "BuildRoaster" {
-            for l in locations ->
-                Boolean
-        } |> SMap.ofSeq
+        DecisionBuilder<Build> "BuildRoaster" { for l in locations -> Boolean }
+        |> SMap.ofSeq
 
     let buildWarehouse =
-        DecisionBuilder<Build> "BuildWarehouse" {
-            for l in locations ->
-                Boolean
-        } |> SMap.ofSeq
+        DecisionBuilder<Build> "BuildWarehouse" { for l in locations -> Boolean }
+        |> SMap.ofSeq
 
     let minRoastingCapacityConstraint =
         let lhs = buildRoaster .* roasterCapacity
@@ -98,16 +106,13 @@ let solve settings =
         Constraint.create "MinWarehouseCapacity" (sum (buildWarehouse .* warehouseCapacity) >== minWarehouseCapacity)
 
     let warehouseWithRoasterConstraints =
-        ConstraintBuilder "WarehouseWithRoaster" {
-            for l in locations ->
-                buildRoaster.[l] <== buildWarehouse.[l]
-        }
+        ConstraintBuilder "WarehouseWithRoaster" { for l in locations -> buildRoaster.[l] <== buildWarehouse.[l] }
 
     let t = buildRoaster .* roasterCost
     let objExpr = sum (t) + sum (buildWarehouse .* warehouseCost)
     let objective = Objective.create "MinimizeCost" Minimize objExpr
 
-    let model = 
+    let model =
         Model.create objective
         |> Model.addConstraint minRoastingCapacityConstraint
         |> Model.addConstraint minWarehouseCapacityConstraint
@@ -132,11 +137,10 @@ let solve settings =
         printfn "Plan Cost: $%.2f" (Objective.evaluate solution objective)
 
         printfn "Location\tRoaster\tWarehouse"
-        
+
         CsvExport.exportVariablesToFile "coffee.roasting" solution.DecisionResults CsvExport.csvConfig
-        
+
         for location in locations do
             let (Location l) = location
             printfn "%-12s\t%12A\t%12A" l roasterValues.[location] warehouseValues.[location]
-    | errorCase -> 
-        printfn "Unable to solve. Error: %A" errorCase
+    | errorCase -> printfn "Unable to solve. Error: %A" errorCase

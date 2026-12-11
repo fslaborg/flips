@@ -32,7 +32,7 @@ module Decision =
     /// <param name="lowerBound">The smallest value the decision is allowed to take on</param>
     /// <param name="upperBound">The largest value the decision is allowed to take on</param>
     /// <returns>A new Decision with a type of Integer</returns>
-    let createInteger<[<Measure>] 'Measure> decisionName (lowerBound:float<'Measure>) (upperBound:float<'Measure>) =
+    let createInteger<[<Measure>] 'Measure> decisionName (lowerBound: float<'Measure>) (upperBound: float<'Measure>) =
         let d = Decision.createInteger decisionName (float lowerBound) (float upperBound)
         Decision<'Measure>.Value d
 
@@ -44,7 +44,11 @@ module Decision =
     /// <param name="lowerBound">The smallest value the decision is allowed to take on</param>
     /// <param name="upperBound">The largest value the decision is allowed to take on</param>
     /// <returns>A new Decision with a type of Continuous</returns>
-    let createContinuous<[<Measure>] 'Measure> decisionName (lowerBound:float<'Measure>) (upperBound:float<'Measure>) =
+    let createContinuous<[<Measure>] 'Measure>
+        decisionName
+        (lowerBound: float<'Measure>)
+        (upperBound: float<'Measure>)
+        =
         let d = Decision.createContinuous decisionName (float lowerBound) (float upperBound)
         Decision<'Measure>.Value d
 
@@ -67,10 +71,11 @@ module Objective =
     /// <param name="objective">The Objective to evaluate the resulting value for</param>
     /// <typeparam name="'Measure"></typeparam>
     /// <returns>A float&lt;<typeparamref name="'Measure"/>&gt; which is the simplification of the LinearExpression</returns>
-    let evaluate (solution:Types.Solution) (objective: Objective<'Measure>) =
+    let evaluate (solution: Types.Solution) (objective: Objective<'Measure>) =
         let (Objective.Value objective) = objective
+
         objective.Expression
-        |> Flips.Types.LinearExpression.Evaluate (fun d -> solution.DecisionResults.[d])
+        |> Flips.Types.LinearExpression.Evaluate(fun d -> solution.DecisionResults.[d])
         |> FSharp.Core.LanguagePrimitives.FloatWithMeasure<'Measure>
 
 
@@ -83,8 +88,9 @@ module Model =
     /// <returns>A new Model with an Objective but no constraints</returns>
     let create objective : Flips.Model.Model =
         let (Objective.Value objective) = objective
+
         {
-            _Objectives = [objective]
+            _Objectives = [ objective ]
             _Constraints = []
         }
 
@@ -94,7 +100,10 @@ module Model =
     /// <returns>A new Model with the Objective added</returns>
     let addObjective objective model : Flips.Model.Model =
         let (Objective.Value objective) = objective
-        { model with _Objectives = [objective] @ model.Objectives }
+
+        { model with
+            _Objectives = [ objective ] @ model.Objectives
+        }
 
 
 [<RequireQualifiedAccess>]
@@ -106,21 +115,24 @@ module Solution =
     /// <param name="solution">The solution that is used to look up the solver values</param>
     /// <param name="decisions">An IDictionary&lt;<typeparamref name="'Key"/>, Decision&lt;<typeparamref name="'Measure"/>&gt;&gt; that will be used for the lookups</param>
     /// <returns>A new Map&lt;<typeparamref name="'Key"/>,float&lt;<typeparamref name="'Measure"/>&gt;&gt; where the values are the recommendations from the solver</returns>
-    let getValues (solution:Types.Solution) (decisions:System.Collections.Generic.IDictionary<_,Decision<'Measure>>) =
-        let getWithDefault (Decision.Value d:Decision<'Measure>) =
+    let getValues
+        (solution: Types.Solution)
+        (decisions: System.Collections.Generic.IDictionary<_, Decision<'Measure>>)
+        =
+        let getWithDefault (Decision.Value d: Decision<'Measure>) =
             match Map.tryFind d solution.DecisionResults with
             | Some v -> FSharp.Core.LanguagePrimitives.FloatWithMeasure<'Measure> v
             | None -> FSharp.Core.LanguagePrimitives.FloatWithMeasure<'Measure> 0.0
 
-        seq { for kvp in decisions -> kvp.Key, getWithDefault kvp.Value}
-        |> Map.ofSeq
+        seq { for kvp in decisions -> kvp.Key, getWithDefault kvp.Value } |> Map.ofSeq
 
     /// <summary>A function for evaluating the resulting value of a LinearExpression after solving the model</summary>
     /// <param name="solution">The solution used for lookup up the results of Decisions</param>
     /// <param name="expression">The LinearExpression with a Unit of Measure to evaluate the resulting value for</param>
     /// <returns>A float with a Unit of Measure which is the simplification of the LinearExpression</returns>
-    let evaluate (solution:Types.Solution) (expression:LinearExpression<'Measure>) =
+    let evaluate (solution: Types.Solution) (expression: LinearExpression<'Measure>) =
         let (LinearExpression.Value expression) = expression
+
         Flips.Types.LinearExpression.Evaluate (fun d -> solution.DecisionResults.[d]) expression
         |> FSharp.Core.LanguagePrimitives.FloatWithMeasure<'Measure>
 
@@ -135,72 +147,97 @@ module Builders =
         /// <typeparam name="'Measure">The Unit of Measure for the Decisions</typeparam>
         /// <param name="decisionSetPrefix">The prefix used for naming the Decisions</param>
         /// <returns>A seq of type (<typeparamref name="'Key"/> * Decision&lt;<typeparamref name="'Measure" />&gt;). The result is typically used to create a Map or SliceMap</returns>
-        (decisionSetPrefix:string) =
+        (decisionSetPrefix: string) =
 
         let createDecision indices decisionType =
             let name = namer decisionSetPrefix indices
             let decision = Decision.create<'Measure> name decisionType
             indices, decision
 
-        member this.Yield (decisionType:DecisionType<'Measure>) =
+        member this.Yield(decisionType: DecisionType<'Measure>) =
             match decisionType with
             | DecisionType.Boolean -> Flips.Types.DecisionType.Boolean
-            | DecisionType.Integer (lb, ub) -> Flips.Types.DecisionType.Integer (float lb, float ub)
-            | DecisionType.Continuous (lb, ub) -> Flips.Types.DecisionType.Continuous (float lb, float ub)
+            | DecisionType.Integer(lb, ub) -> Flips.Types.DecisionType.Integer(float lb, float ub)
+            | DecisionType.Continuous(lb, ub) -> Flips.Types.DecisionType.Continuous(float lb, float ub)
 
-        member this.For(source:seq<'a>, body:'a -> 'b) =
-            source |> Seq.map (fun x -> x, body x)
+        member this.For(source: seq<'a>, body: 'a -> 'b) = source |> Seq.map (fun x -> x, body x)
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*Flips.Types.DecisionType>>>>>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.collect (fun (d, e) ->
-            e |> Seq.collect (fun (e, f) ->
-            f |> Seq.collect (fun (f, g) ->
-            g |> Seq.collect (fun (g, h) ->
-            h |> Seq.map (fun (h, i) -> createDecision (a,b,c,d,e,f,g,h) i))))))))
+        member this.Run
+            (a: seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * Flips.Types.DecisionType>>>>>>>>)
+            =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) ->
+                        d
+                        |> Seq.collect (fun (d, e) ->
+                            e
+                            |> Seq.collect (fun (e, f) ->
+                                f
+                                |> Seq.collect (fun (f, g) ->
+                                    g
+                                    |> Seq.collect (fun (g, h) ->
+                                        h |> Seq.map (fun (h, i) -> createDecision (a, b, c, d, e, f, g, h) i))))))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*Flips.Types.DecisionType>>>>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.collect (fun (d, e) ->
-            e |> Seq.collect (fun (e, f) ->
-            f |> Seq.collect (fun (f, g) ->
-            g |> Seq.map (fun (g, h) -> createDecision (a,b,c,d,e,f,g) h)))))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * Flips.Types.DecisionType>>>>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) ->
+                        d
+                        |> Seq.collect (fun (d, e) ->
+                            e
+                            |> Seq.collect (fun (e, f) ->
+                                f
+                                |> Seq.collect (fun (f, g) ->
+                                    g |> Seq.map (fun (g, h) -> createDecision (a, b, c, d, e, f, g) h)))))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*Flips.Types.DecisionType>>>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.collect (fun (d, e) ->
-            e |> Seq.collect (fun (e, f) ->
-            f |> Seq.map (fun (f, g) -> createDecision (a,b,c,d,e,f) g))))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * Flips.Types.DecisionType>>>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) ->
+                        d
+                        |> Seq.collect (fun (d, e) ->
+                            e
+                            |> Seq.collect (fun (e, f) ->
+                                f |> Seq.map (fun (f, g) -> createDecision (a, b, c, d, e, f) g))))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*seq<_*Flips.Types.DecisionType>>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.collect (fun (d, e) ->
-            e |> Seq.map (fun (e, f) -> createDecision (a,b,c,d,e) f)))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * Flips.Types.DecisionType>>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) ->
+                        d
+                        |> Seq.collect (fun (d, e) -> e |> Seq.map (fun (e, f) -> createDecision (a, b, c, d, e) f)))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*Flips.Types.DecisionType>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.map (fun (d, e) -> createDecision (a,b,c,d) e))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * Flips.Types.DecisionType>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) -> d |> Seq.map (fun (d, e) -> createDecision (a, b, c, d) e))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*Flips.Types.DecisionType>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.map (fun (c, d) -> createDecision (a,b,c) d)))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * Flips.Types.DecisionType>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) -> c |> Seq.map (fun (c, d) -> createDecision (a, b, c) d)))
 
-        member this.Run(a:seq<_*seq<_*Flips.Types.DecisionType>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.map (fun (b, c) -> createDecision (a, b) c))
+        member this.Run(a: seq<_ * seq<_ * Flips.Types.DecisionType>>) =
+            a
+            |> Seq.collect (fun (a, b) -> b |> Seq.map (fun (b, c) -> createDecision (a, b) c))
 
-        member this.Run(a:seq<_*Flips.Types.DecisionType>) =
+        member this.Run(a: seq<_ * Flips.Types.DecisionType>) =
             a |> Seq.map (fun (a, b) -> createDecision a b)
 
 
@@ -212,14 +249,17 @@ module Sum =
     /// <summary>A function which sums the values contained in a SliceMap</summary>
     /// <param name="x">An instance of ISliceData</param>
     /// <returns>A LinearExpression with a Unit of Measure</returns>
-    let inline sum (x:ISliceData<'Key, 'Value>) : Flips.UnitsOfMeasure.Types.LinearExpression<_> =
+    let inline sum (x: ISliceData<'Key, 'Value>) : Flips.UnitsOfMeasure.Types.LinearExpression<_> =
         TryFind.sum x.Keys x.TryFind
 
     /// <summary>A function which sums a sequence of SliceMaps</summary>
     /// <param name="k1">A sequence of SliceMaps</param>
     /// <returns>A LinearExpression with a Unit of Measure</returns>
-    let inline sumAll< ^a, ^b when ^a: (static member Sum: ^a -> Flips.Types.LinearExpression)
-                              and ^a: (static member (+): ^a * ^a -> ^a)
-                              and ^a: (static member Zero: ^a)> (k1: ^a seq) : Flips.Types.LinearExpression =
+    let inline sumAll< ^a, ^b
+        when ^a: (static member Sum: ^a -> Flips.Types.LinearExpression)
+        and ^a: (static member (+): ^a * ^a -> ^a)
+        and ^a: (static member Zero: ^a)>
+        (k1: ^a seq)
+        : Flips.Types.LinearExpression =
         let r = Seq.sum k1
-        ((^a) : (static member Sum: ^a -> Flips.Types.LinearExpression) r)
+        ((^a): (static member Sum: ^a -> Flips.Types.LinearExpression) r)

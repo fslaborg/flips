@@ -1,0 +1,6 @@
+# Restored / generated dependencies, not our code
+packages/
+paket-files/
+.paket/
+bin/
+obj/

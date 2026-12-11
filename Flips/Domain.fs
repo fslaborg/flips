@@ -14,6 +14,7 @@ module Decision =
     let create decisionName decisionType =
         if System.String.IsNullOrEmpty(decisionName) then
             invalidArg "decisionName" "Cannot have Name of Decision that is null or empty"
+
         {
             Name = DecisionName decisionName
             Type = decisionType
@@ -26,6 +27,7 @@ module Decision =
     let createBoolean decisionName =
         if System.String.IsNullOrEmpty(decisionName) then
             invalidArg "decisionName" "Cannot have Name of Decision that is null or empty"
+
         {
             Name = DecisionName decisionName
             Type = DecisionType.Boolean
@@ -39,12 +41,14 @@ module Decision =
     /// <returns>A new Decision with a type of Integer</returns>
     let createInteger decisionName lowerBound upperBound =
         if System.String.IsNullOrEmpty(decisionName) then
-                invalidArg "decisionName" "Cannot have Name of Decision that is null or empty"
+            invalidArg "decisionName" "Cannot have Name of Decision that is null or empty"
+
         if lowerBound > upperBound then
             invalidArg "LowerBound" "Cannot create Decision where LowerBound is greater than UpperBound"
+
         {
             Name = DecisionName decisionName
-            Type = DecisionType.Integer (lowerBound, upperBound)
+            Type = DecisionType.Integer(lowerBound, upperBound)
         }
 
     /// <summary>Create an Continuous type of decision</summary>
@@ -55,21 +59,24 @@ module Decision =
     /// <returns>A new Decision with a type of Continuous</returns>
     let createContinuous decisionName lowerBound upperBound =
         if System.String.IsNullOrEmpty(decisionName) then
-                invalidArg "decisionName" "Cannot have Name of Decision that is null or empty"
+            invalidArg "decisionName" "Cannot have Name of Decision that is null or empty"
+
         if lowerBound > upperBound then
             invalidArg "LowerBound" "Cannot create Decision where LowerBound is greater than UpperBound"
+
         {
             Name = DecisionName decisionName
-            Type = DecisionType.Continuous (lowerBound, upperBound)
+            Type = DecisionType.Continuous(lowerBound, upperBound)
         }
 
 
 [<RequireQualifiedAccess>]
 module Constraint =
 
-    let internal getDecisions (c:Constraint) =
+    let internal getDecisions (c: Constraint) =
         match c.Expression with
-        | Inequality (lhs, _, rhs) | Equality (lhs, rhs) ->
+        | Inequality(lhs, _, rhs)
+        | Equality(lhs, rhs) ->
             let lhsDecisions = LinearExpression.GetDecisions lhs
             let rhsDecisions = LinearExpression.GetDecisions rhs
             lhsDecisions + rhsDecisions
@@ -78,9 +85,10 @@ module Constraint =
     /// <param name="constraintName">The unique identifier for the Constraint</param>
     /// <param name="constraintExpr">The Constraint Expression for the Constraint</param>
     /// <returns>A new Constraint</returns>
-    let create (constraintName:string) (constraintExpr:ConstraintExpression) =
+    let create (constraintName: string) (constraintExpr: ConstraintExpression) =
         if System.String.IsNullOrEmpty(constraintName) then
             invalidArg "ConstraintName" "Cannot have Name of Constraint that is null or empty"
+
         {
             Name = ConstraintName constraintName
             Expression = constraintExpr
@@ -90,7 +98,7 @@ module Constraint =
 [<RequireQualifiedAccess>]
 module Objective =
 
-    let internal getDecisions (objective:Objective) =
+    let internal getDecisions (objective: Objective) =
         LinearExpression.GetDecisions objective.Expression
 
     /// <summary>Create an Objective for an optimization model</summary>
@@ -101,6 +109,7 @@ module Objective =
     let create objectiveName objectiveSense objectiveExpression =
         if System.String.IsNullOrEmpty(objectiveName) then
             invalidArg "ObjectiveName" "Cannot have Name of Decision that is null or empty"
+
         {
             Name = ObjectiveName objectiveName
             Sense = objectiveSense
@@ -111,7 +120,7 @@ module Objective =
     /// <param name="solution">The solution used for looking up the results of Decisions</param>
     /// <param name="objective">The Objective to evaluate the resulting value for</param>
     /// <returns>A float which is the simplification of the LinearExpression</returns>
-    let evaluate (solution:Solution) (objective:Objective) =
+    let evaluate (solution: Solution) (objective: Objective) =
         LinearExpression.Evaluate (fun d -> solution.DecisionResults.[d]) objective.Expression
 
 
@@ -121,15 +130,17 @@ module Model =
     /// A type which represents the optimization model. It contains an Objective which represents the
     /// goal of the model and a collection of Constraints which the model must obey.
     [<NoComparison>]
-    type Model = internal {
-        _Objectives : Objective list
-        _Constraints : Constraint list
-    }
-    with
+    type Model =
+        internal
+            {
+                _Objectives: Objective list
+                _Constraints: Constraint list
+            }
+
         member public this.Objectives = this._Objectives
         member public this.Constraints = this._Constraints
 
-    let internal getDecisions (m:Model) =
+    let internal getDecisions (m: Model) =
         let objectiveDecisions =
             (Set.empty, m.Objectives)
             ||> List.fold (fun decs objective -> decs + (Objective.getDecisions objective))
@@ -143,7 +154,7 @@ module Model =
     let create objective =
 
         {
-            _Objectives = [objective]
+            _Objectives = [ objective ]
             _Constraints = []
         }
 
@@ -153,15 +164,19 @@ module Model =
     /// <returns>A new Model with the Objective added</returns>
     let addObjective objective model =
 
-        { model with _Objectives = [objective] @ model.Objectives }
+        { model with
+            _Objectives = [ objective ] @ model.Objectives
+        }
 
     /// <summary>Adds a Constraint to a Model and returns a new Model</summary>
     /// <param name="c">The constraint to be added to the model</param>
     /// <param name="model">The model to add the constraint to</param>
     /// <returns>A new Model with the constraint added</returns>
-    let addConstraint c (model:Model) =
+    let addConstraint c (model: Model) =
 
-        { model with _Constraints = [c] @ model.Constraints }
+        { model with
+            _Constraints = [ c ] @ model.Constraints
+        }
 
     /// <summary>Adds a sequence of Constraints to a Model and returns a new Model</summary>
     /// <param name="constraints">The constraints to be added to the model</param>
@@ -190,28 +205,36 @@ module Settings =
     /// <param name="settings">The Settings type to build a new value off of</param>
     /// <returns>A new Settings type with the WriteLPFile field updated</returns>
     let setLPFile lpFile settings =
-        { settings with WriteLPFile = Some lpFile}
+        { settings with
+            WriteLPFile = Some lpFile
+        }
 
     /// <summary>A function to set whether to write an MPS file for the model</summary>
     /// <param name="mpsFile">The filename to be used as the output</param>
     /// <param name="settings">The Settings type to build a new value off of</param>
     /// <returns>A new Settings type with the WriteMPSFile field updated</returns>
     let setMPSFile mpsFile settings =
-        { settings with WriteMPSFile = Some mpsFile}
+        { settings with
+            WriteMPSFile = Some mpsFile
+        }
 
     /// <summary>A function to set the maximum runtime of the solver in milliseconds</summary>
     /// <param name="maxDuration">The max solve time in milliseconds</param>
     /// <param name="settings">The Settings type to build a new value off of</param>
     /// <returns>A new Settings type with the MaxDuration updated</returns>
     let setMaxDuration maxDuration settings =
-        { settings with MaxDuration = maxDuration }
+        { settings with
+            MaxDuration = maxDuration
+        }
 
     /// <summary>A function for setting the SolverType to use</summary>
     /// <param name="solverType">The SolverType case to use</param>
     /// <param name="settings">The Settings type to build a new value off of</param>
     /// <returns>A new Settings type with the SolverType updated</returns>
     let setSolverType solverType settings =
-        { settings with SolverType = solverType }
+        { settings with
+            SolverType = solverType
+        }
 
     // We will enable this in the next major release
     (**
@@ -232,47 +255,39 @@ module Solution =
     /// <param name="decisions">An IDictionary&lt;<typeparamref name="'Key" />, Decision&gt; that will be used for the lookups</param>
     /// <typeparam name="'Key">The key to the map</typeparam>
     /// <returns>A new Map&lt;<typeparamref name="'Key"/>,float&gt; where the values are the recommendations from the solver</returns>
-    let getValues (solution:Solution) (decisions:System.Collections.Generic.IDictionary<_,Decision>) =
+    let getValues (solution: Solution) (decisions: System.Collections.Generic.IDictionary<_, Decision>) =
         let inline getWithDefault d =
             match Map.tryFind d solution.DecisionResults with
             | Some v -> v
             | None -> 0.0
 
-        seq { for kvp in decisions -> kvp.Key, getWithDefault kvp.Value}
-        |> Map.ofSeq
+        seq { for kvp in decisions -> kvp.Key, getWithDefault kvp.Value } |> Map.ofSeq
 
     /// <summary>A function for evaluating the resulting value of a LinearExpression after solving the model</summary>
     /// <param name="solution">The solution used for lookup up the results of Decisions</param>
     /// <param name="expression">The LinearExpression to evaluate the resulting value for</param>
     /// <returns>A float which is the simplification of the LinearExpression</returns>
-    let evaluate (solution:Solution) (expression:LinearExpression) =
+    let evaluate (solution: Solution) (expression: LinearExpression) =
         LinearExpression.Evaluate (fun d -> solution.DecisionResults.[d]) expression
 
 
 [<AutoOpen>]
 module Builders =
 
-    let internal isTuple t = t.GetType() |> Reflection.FSharpType.IsTuple
+    let internal isTuple t =
+        t.GetType() |> Reflection.FSharpType.IsTuple
 
-    let internal getFields (t:obj) = t |> Reflection.FSharpValue.GetTupleFields |> Array.toList
+    let internal getFields (t: obj) =
+        t |> Reflection.FSharpValue.GetTupleFields |> Array.toList
 
     let rec internal flattenFields f =
         f
-        |> List.collect(
-            fun t ->
-                if isTuple t then
-                    flattenFields (getFields t)
-                else
-                    [t]
-        )
+        |> List.collect (fun t -> if isTuple t then flattenFields (getFields t) else [ t ])
 
-    let internal tupleToObjectList (t:obj) : List<obj> =
-        if isTuple t then
-            t |> getFields |> flattenFields
-        else
-            [t]
+    let internal tupleToObjectList (t: obj) : List<obj> =
+        if isTuple t then t |> getFields |> flattenFields else [ t ]
 
-    let internal namer (prefix:string) (indices:obj) : string =
+    let internal namer (prefix: string) (indices: obj) : string =
         tupleToObjectList indices
         |> List.map (sprintf "%O")
         |> String.concat "_"
@@ -283,88 +298,108 @@ module Builders =
         /// <summary>A Computation Expression for creating constraints with a predefined naming convention</summary>
         /// <param name="constraintSetPrefix">The string which will be the prefix for all of the constraints</param>
         /// <returns>A sequence of Constraints whith the given prefix and a unique name for each constraint</returns>
-         (constraintSetPrefix:string) =
+        (constraintSetPrefix: string) =
 
-        member this.Yield (cExpr:ConstraintExpression) =
-            cExpr
+        member this.Yield(cExpr: ConstraintExpression) = cExpr
 
-        member this.For(source:seq<'a>, body:'a -> seq<'b * ConstraintExpression>) =
+        member this.For(source: seq<'a>, body: 'a -> seq<'b * ConstraintExpression>) =
             source
             |> Seq.collect (fun x -> body x |> Seq.map (fun (idx, expr) -> (x, idx), expr))
 
-        member this.For(source:seq<'a>, body:'a -> ConstraintExpression) =
-            source |> Seq.map (fun x -> x, body x)
+        member this.For(source: seq<'a>, body: 'a -> ConstraintExpression) = source |> Seq.map (fun x -> x, body x)
 
-        member this.Run(source:seq<'a * ConstraintExpression>) =
-            source |> Seq.map (fun (n, c) -> Constraint.create (namer constraintSetPrefix n) c)
+        member this.Run(source: seq<'a * ConstraintExpression>) =
+            source
+            |> Seq.map (fun (n, c) -> Constraint.create (namer constraintSetPrefix n) c)
 
     /// <summary>A Computation Expression for creating tuples of type ('Key * Decision)</summary>
     type DecisionBuilder
         /// <summary>A Computation Expression for creating tuples of type ('Key * Decision)</summary>
         /// <param name="decisionSetPrefix">The prefix used for naming the Decisions</param>
         /// <returns>A seq of type ('Key * Decision). The result is typically used to create a Map or SliceMap</returns>
-        (decisionSetPrefix:string) =
+        (decisionSetPrefix: string) =
 
         let createDecision indices decisionType =
             let name = namer decisionSetPrefix indices
             let decision = Decision.create name decisionType
             indices, decision
 
-        member this.Yield (decisionType:DecisionType) =
-            decisionType
+        member this.Yield(decisionType: DecisionType) = decisionType
 
-        member this.For(source:seq<'a>, body:'a -> 'b) =
-            source |> Seq.map (fun x -> x, body x)
+        member this.For(source: seq<'a>, body: 'a -> 'b) = source |> Seq.map (fun x -> x, body x)
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*DecisionType>>>>>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.collect (fun (d, e) ->
-            e |> Seq.collect (fun (e, f) ->
-            f |> Seq.collect (fun (f, g) ->
-            g |> Seq.collect (fun (g, h) ->
-            h |> Seq.map (fun (h, i) -> createDecision (a,b,c,d,e,f,g,h) i))))))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * DecisionType>>>>>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) ->
+                        d
+                        |> Seq.collect (fun (d, e) ->
+                            e
+                            |> Seq.collect (fun (e, f) ->
+                                f
+                                |> Seq.collect (fun (f, g) ->
+                                    g
+                                    |> Seq.collect (fun (g, h) ->
+                                        h |> Seq.map (fun (h, i) -> createDecision (a, b, c, d, e, f, g, h) i))))))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*DecisionType>>>>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.collect (fun (d, e) ->
-            e |> Seq.collect (fun (e, f) ->
-            f |> Seq.collect (fun (f, g) ->
-            g |> Seq.map (fun (g, h) -> createDecision (a,b,c,d,e,f,g) h)))))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * DecisionType>>>>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) ->
+                        d
+                        |> Seq.collect (fun (d, e) ->
+                            e
+                            |> Seq.collect (fun (e, f) ->
+                                f
+                                |> Seq.collect (fun (f, g) ->
+                                    g |> Seq.map (fun (g, h) -> createDecision (a, b, c, d, e, f, g) h)))))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*seq<_*seq<_*DecisionType>>>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.collect (fun (d, e) ->
-            e |> Seq.collect (fun (e, f) ->
-            f |> Seq.map (fun (f, g) -> createDecision (a,b,c,d,e,f) g))))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * DecisionType>>>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) ->
+                        d
+                        |> Seq.collect (fun (d, e) ->
+                            e
+                            |> Seq.collect (fun (e, f) ->
+                                f |> Seq.map (fun (f, g) -> createDecision (a, b, c, d, e, f) g))))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*seq<_*DecisionType>>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.collect (fun (d, e) ->
-            e |> Seq.map (fun (e, f) -> createDecision (a,b,c,d,e) f)))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * seq<_ * DecisionType>>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) ->
+                        d
+                        |> Seq.collect (fun (d, e) -> e |> Seq.map (fun (e, f) -> createDecision (a, b, c, d, e) f)))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*seq<_*DecisionType>>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.collect (fun (c, d) ->
-            d |> Seq.map (fun (d, e) -> createDecision (a,b,c,d) e))))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * seq<_ * DecisionType>>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) ->
+                    c
+                    |> Seq.collect (fun (c, d) -> d |> Seq.map (fun (d, e) -> createDecision (a, b, c, d) e))))
 
-        member this.Run(a:seq<_*seq<_*seq<_*DecisionType>>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.collect (fun (b, c) ->
-            c |> Seq.map (fun (c, d) -> createDecision (a,b,c) d)))
+        member this.Run(a: seq<_ * seq<_ * seq<_ * DecisionType>>>) =
+            a
+            |> Seq.collect (fun (a, b) ->
+                b
+                |> Seq.collect (fun (b, c) -> c |> Seq.map (fun (c, d) -> createDecision (a, b, c) d)))
 
-        member this.Run(a:seq<_*seq<_*DecisionType>>) =
-            a |> Seq.collect (fun (a, b) ->
-            b |> Seq.map (fun (b, c) -> createDecision (a, b) c))
+        member this.Run(a: seq<_ * seq<_ * DecisionType>>) =
+            a
+            |> Seq.collect (fun (a, b) -> b |> Seq.map (fun (b, c) -> createDecision (a, b) c))
 
-        member this.Run(a:seq<_*DecisionType>) =
+        member this.Run(a: seq<_ * DecisionType>) =
             a |> Seq.map (fun (a, b) -> createDecision a b)
-
